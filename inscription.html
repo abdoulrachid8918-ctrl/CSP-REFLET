@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription en ligne | CSP Le Reflet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root { 
+            --navy: #00204A; 
+            --turquoise: #00BFFF; 
+            --white: #ffffff; 
+            --light-bg: #f8fafc; 
+            --gradient: linear-gradient(135deg, #00204A 0%, #0056b3 100%);
+            --text-gray: #64748b;
+        }
+        
+        * { box-sizing: border-box; transition: all 0.3s ease; margin: 0; padding: 0; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--light-bg); color: var(--navy); }
+
+        /* --- NAVIGATION --- */
+        .main-header {
+            background-color: rgba(210, 237, 241, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .logo { text-decoration: none; font-weight: 800; font-size: 1.5rem; color: var(--navy); }
+        .logo span { color: var(--turquoise); }
+
+        .nav-menu { display: flex; align-items: center; gap: 25px; }
+        .nav-link { 
+            color: var(--navy); 
+            text-decoration: none; 
+            font-size: 0.9rem; 
+            font-weight: 700; 
+            opacity: 0.7; 
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 2px;
+            background-color: var(--turquoise);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .nav-link:hover { opacity: 1; }
+
+        .btn-nav {
+            background: var(--gradient);
+            color: white !important;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 32, 74, 0.2);
+        }
+
+        /* --- SECTION FORMULAIRE --- */
+        .hero-form {
+            text-align: center;
+            padding: 60px 8% 30px;
+            background: linear-gradient(to bottom, #d2edf1 0%, var(--light-bg) 100%);
+        }
+
+        .form-container { padding: 0 8% 80px; display: flex; justify-content: center; }
+        
+        .form-card { 
+            background: white; 
+            padding: 45px; 
+            border-radius: 30px; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08); 
+            width: 100%; 
+            max-width: 900px;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-weight: 700; font-size: 0.85rem; color: var(--navy); opacity: 0.8; }
+        
+        input, select { 
+            padding: 15px; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 12px; 
+            outline: none; 
+            font-family: inherit;
+            background: #fcfcfc;
+        }
+
+        input:focus, select:focus { border-color: var(--turquoise); background: white; box-shadow: 0 0 0 4px rgba(0, 191, 255, 0.1); }
+        
+        .btn-submit { 
+            grid-column: 1 / -1; 
+            background: var(--navy); 
+            color: white; border: none; 
+            padding: 20px; border-radius: 15px; 
+            font-weight: 800; cursor: pointer; 
+            font-size: 1rem; letter-spacing: 1px;
+            margin-top: 15px;
+        }
+        .btn-submit:hover { background: var(--turquoise); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0, 191, 255, 0.2); }
+        .btn-submit:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        /* --- CERTIFICAT (Généré en dehors de l'écran) --- */
+        #receipt-box { 
+            position: absolute; left: -9999px; 
+            width: 800px; background: white; 
+            padding: 60px; border: 20px solid var(--navy); 
+            text-align: center; 
+        }
+        .cert-header { border-bottom: 3px solid var(--navy); padding-bottom: 20px; margin-bottom: 30px; }
+        .d-item { border-bottom: 1px solid #f1f5f9; padding: 18px 0; display: flex; justify-content: space-between; font-size: 1.3rem; }
+
+        /* --- MODAL DE RÉUSSITE --- */
+        #modal { 
+            display: none; position: fixed; inset: 0; 
+            background: rgba(0, 32, 74, 0.95); 
+            z-index: 2000; padding: 20px; 
+            justify-content: center; align-items: center; 
+        }
+        .modal-content { 
+            display: flex; background: white; 
+            border-radius: 30px; max-width: 1000px; 
+            width: 100%; overflow: hidden; max-height: 90vh;
+        }
+        .modal-text { flex: 1; padding: 50px; display: flex; flex-direction: column; justify-content: center; }
+        .modal-preview { flex: 1; background: #f1f5f9; padding: 30px; display: flex; align-items: center; justify-content: center; overflow-y: auto; }
+        
+        .btn-download {
+            background: #22c55e; color: white; 
+            padding: 18px; border-radius: 50px; 
+            text-decoration: none; text-align: center; 
+            font-weight: 800; margin-top: 20px;
+            display: block;
+        }
+        .btn-download:hover { transform: scale(1.05); background: #16a34a; }
+
+        @media (max-width: 900px) { .modal-content { flex-direction: column; overflow-y: auto; } }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <a href="index.html" class="logo">CSP <span>Le Reflet</span></a>
+        <nav class="nav-menu">
+            <a href="index.html" class="nav-link">ACCUEIL</a>
+            <a href="Programmes.html" class="nav-link">PROGRAMMES</a>
+            <a href="emploi.html" class="nav-link">EMPLOI DU TEMPS</a>
+            <a href="cours.html" class="nav-link">RESSOURCES</a>
+            <a href="inscription.html" class="btn-nav">S'INSCRIRE</a>
+        </nav>
+    </header>
+
+    <section class="hero-form">
+        <h1 style="font-size: 2.5rem; margin-bottom: 10px;">Pré-inscription 2025-2026</h1>
+        <p style="color: var(--text-gray);">Inscrivez votre enfant en quelques clics au portail de l'excellence.</p>
+    </section>
+
+    <div class="form-container">
+        <div class="form-card">
+            <form id="regForm">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>NOM COMPLET DE L'ÉLÈVE</label>
+                        <input type="text" id="fn" placeholder="Prénom et NOM" required>
+                    </div>
+                    <div class="input-group">
+                        <label>CLASSE SOUHAITÉE</label>
+                        <select id="cl" required>
+                            <option value="">Sélectionner une classe...</option>
+                            <optgroup label="Collège">
+                                <option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option>
+                            </optgroup>
+                            <optgroup label="Lycée">
+                                <option>Seconde</option><option>Première</option><option>Terminale</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>DATE DE NAISSANCE</label>
+                        <input type="date" id="dn" required>
+                    </div>
+                    <div class="input-group">
+                        <label>LIEU DE NAISSANCE</label>
+                        <input type="text" id="ln" placeholder="Ville ou village" required>
+                    </div>
+                    <div class="input-group">
+                        <label>ÉCOLE DE PROVENANCE</label>
+                        <input type="text" id="de" placeholder="Dernier établissement" required>
+                    </div>
+                    <div class="input-group">
+                        <label>NOM DU TUTEUR / PARENT</label>
+                        <input type="text" id="tu" placeholder="Responsable légal" required>
+                    </div>
+                    <div class="input-group">
+                        <label>TÉLÉPHONE DU PARENT</label>
+                        <input type="tel" id="tel" placeholder="Ex: 96 00 00 00" required>
+                    </div>
+                    <div class="input-group">
+                        <label>NATIONALITÉ</label>
+                        <input type="text" id="na" value="Nigérienne" required>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <i class="fas fa-paper-plane"></i> ENREGISTRER L'INSCRIPTION
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="receipt-box">
+        <div class="cert-header">
+            <h1 style="font-family:'Playfair Display'; font-size: 3.5rem; color: var(--navy); margin-bottom:10px;">Reçu de pré-inscription</h1>
+            <p style="color:var(--turquoise); font-weight:800; letter-spacing:8px; font-size:1.2rem;">CSP LE REFLET de l'education - MARADI</p>
+        </div>
+        
+        <div id="r-body" style="margin: 50px 0; text-align: left;">
+            </div>
+
+        <div style="display:flex; justify-content: space-between; align-items: flex-end; margin-top: 60px;">
+            <div id="qrcode-target"></div>
+            <div style="text-align:right;">
+                <p style="font-size: 1.6rem; font-weight: 800; margin-bottom:5px;">N° Dossier: <span id="r-code" style="color: var(--turquoise);"></span></p>
+                <p>Date d'émission: <span id="r-date"></span></p>
+                <div style="margin-top:30px; padding:20px; border:3px dashed var(--navy); font-weight:800; opacity:0.3;">
+                    CACHET DE L'ÉTABLISSEMENT
+                </div>
+            </div>
+        </div>
+        <p style="margin-top:40px; font-size:0.9rem; opacity:0.5;">Document généré officiellement par le portail numérique du CSP Le Reflet.</p>
+    </div>
+
+    <div id="modal">
+        <div class="modal-content">
+            <div class="modal-text">
+                <i class="fas fa-check-circle" style="font-size: 4rem; color: #22c55e; margin-bottom: 25px;"></i>
+                <h2 style="font-size: 2.2rem;">Félicitations !</h2>
+                <p style="margin: 20px 0; color: var(--text-gray); line-height: 1.6; font-size: 1.1rem;">
+                    L'inscription de l'élève a été enregistrée avec succès. Téléchargez le certificat ci-dessous pour finaliser le dossier physique.
+                </p>
+                <a id="dl-link" href="#" class="btn-download">
+                    <i class="fas fa-file-download"></i> TÉLÉCHARGER LE CERTIFICAT
+                </a>
+                <button onclick="location.reload()" style="margin-top:20px; background:none; border:none; color:var(--navy); font-weight:700; cursor:pointer; text-decoration:underline;">
+                    Inscrire un autre élève
+                </button>
+            </div>
+            <div class="modal-preview" id="preview-zone">
+                </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLuX3DRZnjamX5MDs5uIaOlsU5CwZuTKk",
+            authDomain: "csp1-ecba1.firebaseapp.com",
+            projectId: "csp1-ecba1",
+            storageBucket: "csp1-ecba1.firebasestorage.app",
+            messagingSenderId: "537276396818",
+            appId: "1:537276396818:web:c5bc96ab9706738448afcb"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const regForm = document.getElementById('regForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        regForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> ENREGISTREMENT...`;
+
+            const refCode = "REF-" + Math.floor(100000 + Math.random() * 900000);
+            const today = new Date().toLocaleDateString('fr-FR');
+
+            const formData = {
+                nom: document.getElementById('fn').value.toUpperCase(),
+                classe: document.getElementById('cl').value,
+                naissance: document.getElementById('dn').value,
+                lieu: document.getElementById('ln').value,
+                tuteur: document.getElementById('tu').value,
+                tel: document.getElementById('tel').value,
+                ecole: document.getElementById('de').value,
+                code: refCode,
+                dateInscription: today,
+                statut: "En attente"
+            };
+
+            try {
+                // 1. Sauvegarde Firebase
+                await addDoc(collection(db, "inscriptions"), formData);
+
+                // 2. Remplissage du certificat
+                document.getElementById('r-code').innerText = refCode;
+                document.getElementById('r-date').innerText = today;
+                document.getElementById('r-body').innerHTML = `
+                    <div class="d-item"><b>NOM DE L'ÉLÈVE :</b> <span>${formData.nom}</span></div>
+                    <div class="d-item"><b>CLASSE ADMISE :</b> <span>${formData.classe}</span></div>
+                    <div class="d-item"><b>NÉ(E) LE :</b> <span>${formData.naissance} à ${formData.lieu}</span></div>
+                    <div class="d-item"><b>PARENT / TUTEUR :</b> <span>${formData.tuteur}</span></div>
+                    <div class="d-item"><b>CONTACT URGENCE :</b> <span>${formData.tel}</span></div>
+                `;
+
+                // 3. QR Code
+                document.getElementById("qrcode-target").innerHTML = "";
+                new QRCode(document.getElementById("qrcode-target"), { 
+                    text: `CSP-REFLET:${refCode}`, 
+                    width: 130, height: 130,
+                    colorDark : "#00204A"
+                });
+
+                // 4. Conversion Image
+                setTimeout(() => {
+                    html2canvas(document.querySelector("#receipt-box"), { 
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: "#ffffff"
+                    }).then(canvas => {
+                        const imgData = canvas.toDataURL("image/png");
+                        
+                        const dlLink = document.getElementById('dl-link');
+                        dlLink.href = imgData;
+                        dlLink.download = `Certificat_${formData.nom}.png`;
+
+                        document.getElementById('preview-zone').innerHTML = `
+                            <img src="${imgData}" style="width:100%; border-radius:15px; box-shadow: 0 15px 40px rgba(0,0,0,0.15);">
+                        `;
+
+                        document.getElementById('modal').style.display = 'flex';
+                        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                    });
+                }, 800);
+
+            } catch (error) {
+                console.error(error);
+                alert("Erreur de connexion. Veuillez réessayer.");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="fas fa-paper-plane"></i> RÉESSAYER`;
+            }
+        });
+    </script>
+</body>
+</html>

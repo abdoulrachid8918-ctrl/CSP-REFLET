@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliothèque Numérique | CSP Le Reflet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <style>
+        :root {
+            --navy: #00204A;
+            --turquoise: #00BFFF;
+            --soft-bg: #f8fafc;
+            --white: #ffffff;
+            --text-gray: #64748b;
+            --gradient: linear-gradient(135deg, #00204A 0%, #0056b3 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            background-color: var(--soft-bg);
+            color: var(--navy);
+        }
+
+        /* --- NAVIGATION --- */
+        .main-header {
+            background-color: rgba(210, 237, 241, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .logo { text-decoration: none; font-weight: 800; font-size: 1.5rem; color: var(--navy); }
+        .logo span { color: var(--turquoise); }
+
+        .nav-menu { display: flex; align-items: center; gap: 30px; }
+
+        .nav-link {
+            color: var(--navy);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            opacity: 0.7;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        /* SURLIGNAGE TURQUOISE */
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 2px;
+            background-color: var(--turquoise);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover { opacity: 1; }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+        .nav-link.active { opacity: 1; color: var(--turquoise); }
+
+        .btn-inscription {
+            background: var(--gradient);
+            color: white !important;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 32, 74, 0.2);
+        }
+
+        .btn-inscription:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+        /* --- EN-TÊTE --- */
+        .resources-header {
+            padding: 80px 8% 40px;
+            text-align: center;
+            background: linear-gradient(to bottom, #d2edf1 0%, var(--soft-bg) 100%);
+        }
+
+        .resources-header h1 { font-size: 2.8rem; font-weight: 800; margin-bottom: 15px; }
+
+        /* --- FILTRES --- */
+        #subject-filters-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 35px;
+            flex-wrap: wrap;
+        }
+
+        .btn-subject {
+            padding: 12px 28px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            cursor: pointer;
+            border-radius: 50px;
+            font-weight: 700;
+            color: var(--navy);
+            font-size: 0.9rem;
+        }
+
+        .btn-subject.active {
+            background: var(--navy);
+            color: white;
+            border-color: var(--navy);
+            box-shadow: 0 10px 20px rgba(0, 32, 74, 0.15);
+        }
+
+        .btn-subject:hover:not(.active) {
+            border-color: var(--turquoise);
+            color: var(--turquoise);
+        }
+
+        /* --- GRILLE DE RESSOURCES --- */
+        #resources-container {
+            padding: 40px 8% 100px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            min-height: 400px;
+        }
+
+        .resource-card {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .resource-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .file-icon {
+            width: 55px;
+            height: 55px;
+            background: #fef2f2;
+            color: #ef4444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .resource-card h4 { margin: 0 0 10px 0; font-size: 1.25rem; font-weight: 700; color: var(--navy); line-height: 1.4; }
+        
+        .resource-meta {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-bottom: 25px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-download {
+            margin-top: auto;
+            text-decoration: none;
+            background: var(--turquoise);
+            color: white;
+            text-align: center;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+        }
+
+        .btn-download:hover { background: var(--navy); transform: scale(1.02); }
+
+        /* --- ÉTATS --- */
+        .loading-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 100px 0;
+            color: var(--turquoise);
+        }
+
+        .empty-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 0;
+            opacity: 0.6;
+        }
+
+        footer {
+            background: #001530;
+            color: white;
+            padding: 60px 8%;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 768px) {
+            .nav-menu { display: none; } /* On pourrait ajouter un menu hamburger ici */
+            .resources-header h1 { font-size: 2rem; }
+            #resources-container { padding: 20px 5%; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="main-header">
+        <a href="index.html" class="logo">CSP <span>Le Reflet</span></a>
+        <nav class="nav-menu">
+            <a href="index.html" class="nav-link">ACCUEIL</a>
+            <a href="Programmes.html" class="nav-link">PROGRAMMES</a>
+            <a href="emploi.html" class="nav-link">EMPLOI DU TEMPS</a>
+            <a href="cours.html" class="nav-link active">RESSOURCES</a>
+            <a href="inscription.html" class="nav-link btn-inscription">S'INSCRIRE</a>
+        </nav>
+    </header>
+
+    <section class="resources-header">
+        <span style="color: var(--turquoise); font-weight: 800; letter-spacing: 2px; text-transform: uppercase;">E-Learning</span>
+        <h1>Bibliothèque Numérique</h1>
+        <p>Supports de cours originaux et ressources pédagogiques validées.</p>
+        
+        <div id="subject-filters-container">
+            <button class="btn-subject active">Chargement...</button>
+        </div>
+    </section>
+
+    <main id="resources-container">
+        </main>
+
+    <footer>
+        <p>© 2025 CSP Le Reflet - Maradi, Niger.</p>
+        <p style="opacity: 0.5; font-size: 0.8rem; margin-top: 10px;">Excellence • Discipline • Réussite</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLuX3DRZnjamX5MDs5uIaOlsU5CwZuTKk",
+            authDomain: "csp1-ecba1.firebaseapp.com",
+            projectId: "csp1-ecba1",
+            storageBucket: "csp1-ecba1.firebasestorage.app",
+            messagingSenderId: "537276396818",
+            appId: "1:537276396818:web:c5bc96ab9706738448afcb"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const filtersContainer = document.getElementById('subject-filters-container');
+        const resourcesContainer = document.getElementById('resources-container');
+
+        async function loadFilters() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "cours"));
+                const subjects = new Set();
+                querySnapshot.forEach(doc => { 
+                    if(doc.data().matiere) subjects.add(doc.data().matiere); 
+                });
+
+                filtersContainer.innerHTML = '';
+                createFilterBtn("Tous les documents", true);
+                
+                Array.from(subjects).sort().forEach(s => createFilterBtn(s, false));
+            } catch (e) { 
+                console.error(e);
+                filtersContainer.innerHTML = "<p>Erreur de filtres.</p>";
+            }
+        }
+
+        function createFilterBtn(text, isActive) {
+            const btn = document.createElement('button');
+            btn.className = `btn-subject ${isActive ? 'active' : ''}`;
+            btn.innerText = text;
+            btn.onclick = () => {
+                document.querySelectorAll('.btn-subject').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                loadResources(text === "Tous les documents" ? null : text);
+            };
+            filtersContainer.appendChild(btn);
+        }
+
+        async function loadResources(subjectFilter = null) {
+            resourcesContainer.innerHTML = `
+                <div class="loading-state">
+                    <i class="fas fa-circle-notch fa-spin fa-3x"></i>
+                    <p style="margin-top:20px; font-weight:700;">Synchronisation...</p>
+                </div>
+            `;
+
+            try {
+                let q = collection(db, "cours");
+                if (subjectFilter) {
+                    q = query(q, where("matiere", "==", subjectFilter));
+                }
+
+                const snap = await getDocs(q);
+                resourcesContainer.innerHTML = '';
+
+                if (snap.empty) {
+                    resourcesContainer.innerHTML = `
+                        <div class="empty-msg">
+                            <i class="fas fa-ghost fa-4x" style="margin-bottom:20px;"></i>
+                            <h3>Aucun résultat</h3>
+                            <p>Revenez plus tard pour de nouveaux contenus.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    const card = document.createElement('div');
+                    card.className = 'resource-card';
+                    card.style.animation = 'fadeIn 0.6s ease forwards';
+                    
+                    card.innerHTML = `
+                        <div class="file-icon">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <h4>${data.titre}</h4>
+                        <div class="resource-meta">
+                            <span class="tag"><i class="fas fa-book"></i> ${data.matiere}</span>
+                            <span class="tag"><i class="fas fa-graduation-cap"></i> ${data.classe || 'Général'}</span>
+                        </div>
+                        <a href="${data.url}" target="_blank" class="btn-download">
+                            <i class="fas fa-download"></i> ACCÉDER AU COURS
+                        </a>
+                    `;
+                    resourcesContainer.appendChild(card);
+                });
+            } catch (error) {
+                console.error(error);
+                resourcesContainer.innerHTML = '<p style="text-align:center; color:red;">Erreur serveur.</p>';
+            }
+        }
+
+        loadFilters();
+        loadResources();
+    </script>
+</body>
+</html>
